@@ -296,7 +296,7 @@ export default function Investimentos({
   const ativoOperacao = ativas.find((a) => a.id === operacao?.id)
   return (
     <div className="investimentos carteira-v3">
-      {!operacao && <Feedback mensagem={erro} tipo="erro" />}
+      {!operacao && <Feedback mensagem={erro} tipo="erro" onDismiss={setErro} />}
       {recarregarNecessario && (
         <div className="carteira-aviso carteira-recarga" role="status">
           <p>
@@ -956,6 +956,7 @@ export default function Investimentos({
             contas={contas}
             ocupado={ocupado || sincronizando || recarregarNecessario}
             erro={erro}
+            onLimparErro={setErro}
             onCancelar={(): void => {
               setErro('')
               setOperacao(null)
