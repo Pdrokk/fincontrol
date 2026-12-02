@@ -13,6 +13,8 @@ jobs:
     name: Testar e gerar executável único Windows x64
     runs-on: windows-latest
     timeout-minutes: 45
+    outputs:
+      version: ${{ steps.versao.outputs.version }}
     env:
       CSC_IDENTITY_AUTO_DISCOVERY: 'false'
       CI: 'true'
@@ -26,6 +28,13 @@ jobs:
         with:
           node-version: '24'
           cache: npm
+
+      - name: Identificar versão
+        id: versao
+        shell: pwsh
+        run: |
+          $version = (Get-Content package.json -Raw | ConvertFrom-Json).version
+          Add-Content -Path $env:GITHUB_OUTPUT -Value "version=$version"
 
       - name: Instalar dependências
         run: npm ci
@@ -88,3 +97,52 @@ jobs:
             dist/SHA256SUMS.txt
           if-no-files-found: error
           retention-days: 30
+
+  publicar-release:
+    name: Publicar release v1.6.5 validada
+    needs: windows-portable
+    if: github.ref == 'refs/heads/main' && needs.windows-portable.outputs.version == '1.6.5'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    concurrency:
+      group: release-fincontrol-v1.6.5
+      cancel-in-progress: false
+    env:
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
+      RELEASE_SHA: ${{ github.sha }}
+    steps:
+      - name: Obter executável validado
+        uses: actions/download-artifact@v4
+        with:
+          name: Fin Control
+          path: release
+
+      - name: Publicar sem substituir uma versão existente
+        shell: bash
+        run: |
+          set -euo pipefail
+          cd release
+          sha256sum -c SHA256SUMS.txt
+          if gh release view v1.6.5 --json assets > release-existente.json 2>/dev/null; then
+            python -c 'import json; a=json.load(open("release-existente.json"))["assets"]; assert len(a) >= 2, "Release existente incompleta; revisar manualmente"'
+            echo 'A versão v1.6.5 já existe. Nenhum arquivo será substituído.'
+            exit 0
+          fi
+          cat > notas.md <<'EOF'
+          ## FinControl v1.6.5
+
+          Atualização de funcionalidades e estabilidade para a entrega acadêmica.
+
+          - Filtros por dia e intervalo de datas.
+          - Receitas e despesas futuras no modo Previsto, sem alterar o saldo realizado.
+          - Configurações: Começar do zero, com confirmação e backup opcional.
+          - Avisos temporários de operação padronizados em quatro segundos.
+          - Executável portátil para Windows x64, sem instalação.
+
+          Baixe o EXE, confira o SHA-256 e execute. Faça backup dos dados antes de atualizar.
+          A aplicação é acadêmica e o executável não possui assinatura digital.
+          EOF
+          gh release create v1.6.5 "Fin Control.exe" SHA256SUMS.txt \
+            --target "$RELEASE_SHA" --title "FinControl v1.6.5" --notes-file notas.md --latest
