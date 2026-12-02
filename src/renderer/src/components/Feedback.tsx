@@ -15,10 +15,10 @@ export default function Feedback({
   onDismiss
 }: FeedbackProps): React.JSX.Element | null {
   useEffect(() => {
-    if (!mensagem || !onDismiss || tipo === 'informacao') return
-    const timer = window.setTimeout(() => onDismiss(''), tipo === 'sucesso' ? 4000 : 8000)
+    if (!mensagem || !onDismiss) return
+    const timer = window.setTimeout(() => onDismiss(''), 4000)
     return (): void => window.clearTimeout(timer)
-  }, [mensagem, tipo, onDismiss])
+  }, [mensagem, onDismiss])
 
   if (!mensagem) return null
   return (
