@@ -68,15 +68,15 @@ export default function DashboardResumo({
         </article>
         <article className="dashboard-kpi">
           <div className="dashboard-kpi-top">
-            <span>Receitas do período</span>
+            <span>Receitas realizadas</span>
             <TrendingUp size={18} />
           </div>
           <strong>{moeda(receitasCentavos)}</strong>
-          <small>Entradas registradas</small>
+          <small>Entradas até hoje</small>
         </article>
         <article className="dashboard-kpi">
           <div className="dashboard-kpi-top">
-            <span>Despesas do período</span>
+            <span>Despesas realizadas</span>
             <TrendingDown size={18} />
           </div>
           <strong>{moeda(despesasCentavos)}</strong>

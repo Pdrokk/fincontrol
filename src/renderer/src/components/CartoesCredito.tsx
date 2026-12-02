@@ -421,8 +421,8 @@ export default function CartoesCredito({ onAlteracao }: Props): React.JSX.Elemen
         )}
       </section>
 
-      <Feedback mensagem={aviso} tipo="sucesso" />
-      <Feedback mensagem={erroFormulario} tipo="erro" />
+      <Feedback mensagem={aviso} tipo="sucesso" onDismiss={setAviso} />
+      <Feedback mensagem={erroFormulario} tipo="erro" onDismiss={setErroFormulario} />
 
       <nav className="cartoes-navegacao" aria-label="Áreas dos cartões">
         <button

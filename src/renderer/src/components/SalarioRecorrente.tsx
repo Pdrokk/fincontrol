@@ -163,8 +163,8 @@ export default function SalarioRecorrente({ contas, onAtualizar }: Props): React
         meses futuros antecipadamente.
       </p>
       <Feedback mensagem={erro} tipo="erro" />
-      <Feedback mensagem={erroOperacao} tipo="erro" />
-      <Feedback mensagem={mensagem} tipo="sucesso" />
+      <Feedback mensagem={erroOperacao} tipo="erro" onDismiss={setErroOperacao} />
+      <Feedback mensagem={mensagem} tipo="sucesso" onDismiss={setMensagem} />
       <form
         className="formulario"
         onSubmit={(e): void => {

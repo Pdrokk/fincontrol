@@ -144,7 +144,7 @@ export default function GerenciarConta({
         </button>
       </div>
 
-      <Feedback mensagem={erroOperacao} tipo="erro" />
+      <Feedback mensagem={erroOperacao} tipo="erro" onDismiss={setErroOperacao} />
       <form
         className="formulario"
         onSubmit={(e): void => {

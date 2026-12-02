@@ -93,7 +93,7 @@ function GraficosFinanceiros({
   let resultadoAcumulado = 0
   const dados = visiveis.map((mes) => {
     const reg = mapa.get(mes) ?? { receitas: 0, despesas: 0 }
-    resultadoAcumulado += modo === 'previsto' ? reg.despesas : reg.receitas - reg.despesas
+    resultadoAcumulado += reg.receitas - reg.despesas
     return {
       mes: rotuloMes(mes),
       receitas: reg.receitas / 100,
@@ -178,11 +178,15 @@ function GraficosFinanceiros({
             : 'Use as setas para navegar pelo histórico de seis em seis meses. '}
         {modo === 'realizado'
           ? 'Somente receitas registradas e despesas efetivamente pagas. Parcelas futuras não entram neste resultado.'
-          : 'Somente parcelas de cartão em aberto, por mês de competência. Não reduz o saldo bancário atual.'}
+          : 'Lançamentos futuros e parcelas de cartão em aberto, por competência. Não altera o saldo bancário atual.'}
       </p>
       <div className="graficos-financeiros">
         <section className="grafico-card">
-          <h3>{modo === 'realizado' ? 'Receitas x despesas realizadas' : 'Despesas previstas'}</h3>
+          <h3>
+            {modo === 'realizado'
+              ? 'Receitas x despesas realizadas'
+              : 'Receitas x despesas previstas'}
+          </h3>
           <p>
             {filtroMes !== 'todos'
               ? 'Mês selecionado'
@@ -198,9 +202,7 @@ function GraficosFinanceiros({
                   <YAxis width={65} tickFormatter={(v: number): string => `R$ ${v}`} />
                   <Tooltip formatter={(value): string => moeda(Number(value))} />
                   <Legend />
-                  {modo === 'realizado' && (
-                    <Bar dataKey="receitas" name="Receitas" fill="#16a34a" radius={[5, 5, 0, 0]} />
-                  )}
+                  <Bar dataKey="receitas" name="Receitas" fill="#16a34a" radius={[5, 5, 0, 0]} />
                   <Bar dataKey="despesas" name="Despesas" fill="#ef4444" radius={[5, 5, 0, 0]} />
                 </BarChart>
               </ResponsiveContainer>
@@ -249,12 +251,12 @@ function GraficosFinanceiros({
             <h3>
               {modo === 'realizado'
                 ? 'Resultado acumulado da janela'
-                : 'Compromissos acumulados da janela'}
+                : 'Resultado previsto acumulado da janela'}
             </h3>
             <p>
               {modo === 'realizado'
                 ? 'Receitas menos despesas realizadas, iniciando em zero nesta página; não é o saldo das contas.'
-                : 'Soma de parcelas pendentes nesta página, sem considerar receitas futuras.'}
+                : 'Receitas futuras menos despesas futuras e parcelas pendentes; não representa saldo disponível.'}
             </p>
             {dados.length ? (
               <div className="grafico-area" aria-hidden="true">
@@ -266,7 +268,7 @@ function GraficosFinanceiros({
                     <Line
                       type="monotone"
                       dataKey="resultado"
-                      name={modo === 'realizado' ? 'Resultado' : 'Parcelas pendentes acumuladas'}
+                      name={modo === 'realizado' ? 'Resultado' : 'Resultado previsto'}
                       stroke="#2563eb"
                       strokeWidth={2.5}
                       dot={{ r: 4 }}
@@ -287,15 +289,15 @@ function GraficosFinanceiros({
             <caption>
               {modo === 'realizado'
                 ? 'Receitas e despesas realizadas por mês'
-                : 'Despesas previstas por mês'}
+                : 'Receitas e despesas previstas por mês'}
             </caption>
             <thead>
               <tr>
                 <th scope="col">Mês</th>
-                {modo === 'realizado' && <th scope="col">Receitas</th>}
+                <th scope="col">Receitas</th>
                 <th scope="col">Despesas</th>
                 <th scope="col">
-                  {modo === 'realizado' ? 'Resultado da janela' : 'Compromissos acumulados'}
+                  {modo === 'realizado' ? 'Resultado da janela' : 'Resultado previsto da janela'}
                 </th>
               </tr>
             </thead>
@@ -303,14 +305,14 @@ function GraficosFinanceiros({
               {dados.map((item) => (
                 <tr key={item.mes}>
                   <th scope="row">{item.mes}</th>
-                  {modo === 'realizado' && <td>{moeda(item.receitas)}</td>}
+                  <td>{moeda(item.receitas)}</td>
                   <td>{moeda(item.despesas)}</td>
                   <td>{moeda(item.resultado)}</td>
                 </tr>
               ))}
               {dados.length === 0 && (
                 <tr>
-                  <td colSpan={modo === 'realizado' ? 4 : 3}>Sem dados neste período.</td>
+                  <td colSpan={4}>Sem dados neste período.</td>
                 </tr>
               )}
             </tbody>

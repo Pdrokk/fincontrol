@@ -11,6 +11,7 @@ interface Props {
   contas: Conta[]
   ocupado: boolean
   erro: string
+  onLimparErro: (mensagem: string) => void
   onCancelar: () => void
   onConfirmar: (dados: Operacao) => void
 }
@@ -26,6 +27,7 @@ export default function FormularioOperacao({
   contas,
   ocupado,
   erro,
+  onLimparErro,
   onCancelar,
   onConfirmar
 }: Props): React.JSX.Element {
@@ -79,7 +81,7 @@ export default function FormularioOperacao({
         {tipo === 'compra' ? 'Debita a conta selecionada.' : 'Credita a conta selecionada.'} Nenhuma
         ordem é enviada à corretora.
       </p>
-      <Feedback mensagem={erro} tipo="erro" />
+      <Feedback mensagem={erro} tipo="erro" onDismiss={onLimparErro} />
       <form
         className="formulario"
         onInput={(e): void => setPrevia(ler(e.currentTarget).previa)}

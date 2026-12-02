@@ -253,8 +253,8 @@ export default function ContasBancarias(): React.JSX.Element {
         </div>
         {carregando && <p>Carregando contas...</p>}
         {erro && <Feedback mensagem={erro} tipo="erro" />}
-        <Feedback mensagem={erroOperacao} tipo="erro" />
-        <Feedback mensagem={mensagemOperacao} tipo="sucesso" />
+        <Feedback mensagem={erroOperacao} tipo="erro" onDismiss={setErroOperacao} />
+        <Feedback mensagem={mensagemOperacao} tipo="sucesso" onDismiss={setMensagemOperacao} />
         <div className="grade-contas">
           {contas.map((conta) => (
             <article
