@@ -30,6 +30,7 @@ import { electronApp, optimizer, is } from '@electron-toolkit/utils'
 import { iniciarBanco, obterBanco } from './database'
 import { exportarBackup, restaurarBackup } from './backup'
 import { executarSmokeInstalado } from './smoke'
+import { capturarEvidenciasTcc } from './tccEvidencias'
 import { executarMigracaoLegadaSmoke } from './migracaoSmoke'
 import icon from '../../resources/icon.png?asset'
 import { listarTransacoes, salvarTransacao, removerTransacao, editarTransacao } from './database'
@@ -81,6 +82,7 @@ import {
 import type { NovoEstornoPagamento } from './cartoes'
 
 const modoUISmoke = process.argv.includes('--fincontrol-ui-smoke-test')
+const modoTcc = process.argv.includes('--fincontrol-tcc-evidencias')
 
 function registrarLogUISmoke(mensagem: string): void {
   if (!modoUISmoke) return
@@ -681,6 +683,16 @@ function createWindow(): void {
     if (!modoUISmoke) mainWindow.show()
   })
 
+  if (modoTcc) {
+    mainWindow.webContents.once('did-fail-load', () => app.exit(1))
+    mainWindow.webContents.once('did-finish-load', () => {
+      void capturarEvidenciasTcc(mainWindow).then(
+        () => app.exit(0),
+        (erro: unknown) => { console.error('TCC_FAIL:', erro); app.exit(1) }
+      )
+    })
+  }
+
   if (modoUISmoke) {
     mainWindow.webContents.once('did-fail-load', (_evento, codigo, descricao) => {
       registrarLogUISmoke(
@@ -752,6 +764,10 @@ app.whenReady().then(() => {
       }
     )
     return
+  }
+  if (modoTcc) {
+    const pasta = mkdtempSync(join(tmpdir(), 'fincontrol-tcc-'))
+    app.setPath('userData', pasta)
   }
   if (modoUISmoke) {
     const pasta = mkdtempSync(join(tmpdir(), 'fincontrol-ui-smoke-'))
