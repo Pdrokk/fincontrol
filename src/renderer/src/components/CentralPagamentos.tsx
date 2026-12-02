@@ -354,7 +354,11 @@ export default function CentralPagamentos({
       </div>
 
       {carregando && <p>Carregando pagamentos...</p>}
-      <Feedback mensagem={erro} tipo="erro" onDismiss={erro === 'Não foi possível carregar os pagamentos.' ? undefined : setErro} />
+      <Feedback
+        mensagem={erro}
+        tipo="erro"
+        onDismiss={erro === 'Não foi possível carregar os pagamentos.' ? undefined : setErro}
+      />
       <Feedback mensagem={mensagem} tipo="sucesso" onDismiss={setMensagem} />
 
       {aba === 'pendentes' && (
