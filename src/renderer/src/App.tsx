@@ -4,6 +4,7 @@ import { useDeferredValue, useEffect, useMemo, useState } from 'react'
 import GraficosFinanceiros from './components/GraficosFinanceiros'
 import DashboardResumo from './components/DashboardResumo'
 import Feedback from './components/Feedback'
+import { pertenceAoPeriodo, selecionarPrevisoes } from './utils/periodoFinanceiro'
 import './assets/main.css'
 import {
   LayoutDashboard,
@@ -131,6 +132,8 @@ function App(): React.JSX.Element {
     String(new Date().getMonth() + 1).padStart(2, '0')
   )
   const [anoFiltro, setAnoFiltro] = useState(() => String(new Date().getFullYear()))
+  const [inicioFiltro, setInicioFiltro] = useState('')
+  const [fimFiltro, setFimFiltro] = useState('')
   const [tipoFiltro, setTipoFiltro] = useState('todos')
   const [categoriaFiltro, setCategoriaFiltro] = useState('todas')
   const [busca, setBusca] = useState('')
@@ -305,10 +308,10 @@ function App(): React.JSX.Element {
     () => [...transacoes, ...despesasCartaoPagas].filter((t) => t.data <= hoje),
     [transacoes, despesasCartaoPagas, hoje]
   )
-  const transacoesPrevistas = useMemo(() => {
-    const pendentes = new Set(parcelasPendentesIds)
-    return parcelasCartao.filter((t) => pendentes.has(t.id))
-  }, [parcelasCartao, parcelasPendentesIds])
+  const transacoesPrevistas = useMemo(
+    () => selecionarPrevisoes<Transacao>(transacoes, parcelasCartao, parcelasPendentesIds, hoje),
+    [transacoes, parcelasCartao, parcelasPendentesIds, hoje]
+  )
   const transacoesContabeis = transacoesRealizadas
   const anosDisponiveis = useMemo(
     () =>
@@ -322,8 +325,12 @@ function App(): React.JSX.Element {
     [transacoesContabeis, transacoesPrevistas]
   )
 
+  const temIntervalo = Boolean(inicioFiltro || fimFiltro)
+  const dataBR = (iso: string): string => iso.split('-').reverse().join('/')
   const periodoDescricao =
-    mesFiltro !== 'todos'
+    temIntervalo
+      ? `${inicioFiltro ? dataBR(inicioFiltro) : 'Início do histórico'} até ${fimFiltro ? dataBR(fimFiltro) : 'sem limite final'}`
+      : mesFiltro !== 'todos'
       ? `${meses[Number(mesFiltro) - 1]} · ${anoFiltro === 'todos' ? 'todos os anos' : anoFiltro}`
       : anoFiltro === 'todos'
         ? 'Todo o histórico'
@@ -332,20 +339,20 @@ function App(): React.JSX.Element {
   const transacoesPeriodo = useMemo(
     () =>
       transacoesContabeis.filter(
-        (t) =>
-          (anoFiltro === 'todos' || t.data.slice(0, 4) === anoFiltro) &&
-          (mesFiltro === 'todos' || t.data.slice(5, 7) === mesFiltro)
+        (t) => pertenceAoPeriodo(t.data, anoFiltro, mesFiltro, inicioFiltro, fimFiltro)
       ),
-    [transacoesContabeis, anoFiltro, mesFiltro]
+    [transacoesContabeis, anoFiltro, mesFiltro, inicioFiltro, fimFiltro]
   )
   const transacoesBancariasPeriodo = useMemo(
     () =>
       transacoes.filter(
-        (t) =>
-          (anoFiltro === 'todos' || t.data.slice(0, 4) === anoFiltro) &&
-          (mesFiltro === 'todos' || t.data.slice(5, 7) === mesFiltro)
+        (t) => pertenceAoPeriodo(t.data, anoFiltro, mesFiltro, inicioFiltro, fimFiltro)
       ),
-    [transacoes, anoFiltro, mesFiltro]
+    [transacoes, anoFiltro, mesFiltro, inicioFiltro, fimFiltro]
+  )
+  const previsoesPeriodo = useMemo(
+    () => transacoesPrevistas.filter((t) => pertenceAoPeriodo(t.data, anoFiltro, mesFiltro, inicioFiltro, fimFiltro)),
+    [transacoesPrevistas, anoFiltro, mesFiltro, inicioFiltro, fimFiltro]
   )
   const { totalReceitas, totalDespesas } = useMemo(() => {
     let receitas = 0
@@ -734,7 +741,11 @@ function App(): React.JSX.Element {
               <select
                 id="mesFiltro"
                 value={mesFiltro}
-                onChange={(e): void => setMesFiltro(e.target.value)}
+                onChange={(e): void => {
+                  setMesFiltro(e.target.value)
+                  setInicioFiltro('')
+                  setFimFiltro('')
+                }}
               >
                 <option value="todos">Todos os meses</option>
 
@@ -752,7 +763,11 @@ function App(): React.JSX.Element {
               <select
                 id="anoFiltro"
                 value={anoFiltro}
-                onChange={(e): void => setAnoFiltro(e.target.value)}
+                onChange={(e): void => {
+                  setAnoFiltro(e.target.value)
+                  setInicioFiltro('')
+                  setFimFiltro('')
+                }}
               >
                 <option value="todos">Todos os anos</option>
 
@@ -764,12 +779,36 @@ function App(): React.JSX.Element {
               </select>
             </div>
 
+            <div className="filtro-campo">
+              <label htmlFor="inicioFiltro">De (data)</label>
+              <input id="inicioFiltro" type="date" value={inicioFiltro} max={fimFiltro || undefined}
+                onChange={(e): void => {
+                  const valor = e.target.value
+                  setInicioFiltro(valor)
+                  if (valor && fimFiltro && valor > fimFiltro) setFimFiltro(valor)
+                  setMesFiltro('todos')
+                  setAnoFiltro('todos')
+                }} />
+            </div>
+            <div className="filtro-campo">
+              <label htmlFor="fimFiltro">Até (data)</label>
+              <input id="fimFiltro" type="date" value={fimFiltro} min={inicioFiltro || undefined}
+                onChange={(e): void => {
+                  const valor = e.target.value
+                  setFimFiltro(valor)
+                  if (valor && inicioFiltro && valor < inicioFiltro) setInicioFiltro(valor)
+                  setMesFiltro('todos')
+                  setAnoFiltro('todos')
+                }} />
+            </div>
             <button
               type="button"
               className="botao-limpar"
               onClick={(): void => {
                 setMesFiltro('todos')
                 setAnoFiltro('todos')
+                setInicioFiltro('')
+                setFimFiltro('')
               }}
             >
               Limpar período
@@ -777,9 +816,9 @@ function App(): React.JSX.Element {
             {(pagina === 'dashboard' || pagina === 'relatorios') && (
               <p className="filtros-aviso" role="status">
                 <strong>Período selecionado: {periodoDescricao}.</strong>{' '}
-                {anoFiltro === 'todos' && mesFiltro === 'todos'
+                {!temIntervalo && anoFiltro === 'todos' && mesFiltro === 'todos'
                   ? 'Os totais abrangem todo o histórico; use as setas dos gráficos para explorar as janelas de seis meses.'
-                  : 'Indicadores e gráficos seguem o mesmo filtro. No modo Previsto, são exibidas apenas parcelas em aberto.'}
+                  : 'Indicadores realizados e gráficos seguem o recorte. Previsto inclui lançamentos futuros e parcelas em aberto.'}
               </p>
             )}
           </section>
@@ -793,8 +832,8 @@ function App(): React.JSX.Element {
             )}
             receitasCentavos={totalReceitas}
             despesasCentavos={totalDespesas}
-            transacoes={transacoesRealizadas}
-            previsoes={transacoesPrevistas}
+            transacoes={transacoesPeriodo}
+            previsoes={previsoesPeriodo}
             filtroMes={mesFiltro}
             filtroAno={anoFiltro}
             transacoesRecentes={transacoesRecentes}
@@ -813,8 +852,8 @@ function App(): React.JSX.Element {
               <h3 id="titulo-transacao-form">
                 {editandoId ? 'Editar movimentação' : 'Adicionar movimentação'}
               </h3>
-              <Feedback mensagem={erroOperacao} tipo="erro" />
-              <Feedback mensagem={mensagemOperacao} tipo="sucesso" />
+              <Feedback mensagem={erroOperacao} tipo="erro" onDismiss={setErroOperacao} />
+              <Feedback mensagem={mensagemOperacao} tipo="sucesso" onDismiss={setMensagemOperacao} />
 
               <form
                 onSubmit={(e): void => {
@@ -1049,6 +1088,8 @@ function App(): React.JSX.Element {
                         setCategoriaFiltro('todas')
                         setMesFiltro('todos')
                         setAnoFiltro('todos')
+                        setInicioFiltro('')
+                        setFimFiltro('')
                         setPaginaHistorico(0)
                       }}
                     >
@@ -1089,8 +1130,8 @@ function App(): React.JSX.Element {
         {pagina === 'relatorios' && (
           <>
             <GraficosFinanceiros
-              transacoes={transacoesRealizadas}
-              previsoes={transacoesPrevistas}
+              transacoes={transacoesPeriodo}
+              previsoes={previsoesPeriodo}
               filtroMes={mesFiltro}
               filtroAno={anoFiltro}
             />
@@ -1169,8 +1210,8 @@ function App(): React.JSX.Element {
                 Ao restaurar, os dados atuais serão substituídos. O FinControl cria um backup de
                 emergência antes dessa troca.
               </p>
-              <Feedback mensagem={erroBackup} tipo="erro" />
-              <Feedback mensagem={mensagemBackup} tipo="sucesso" />
+              <Feedback mensagem={erroBackup} tipo="erro" onDismiss={setErroBackup} />
+              <Feedback mensagem={mensagemBackup} tipo="sucesso" onDismiss={setMensagemBackup} />
               <div className="configuracoes-backup">
                 <button
                   type="button"
