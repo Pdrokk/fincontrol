@@ -41,6 +41,8 @@ const fincontrolAPI = {
     ipcRenderer.invoke('investimentos:operacao', dados),
   exportarBackup: (): Promise<string | null> => ipcRenderer.invoke('backup:exportar'),
   restaurarBackup: (): Promise<boolean> => ipcRenderer.invoke('backup:restaurar'),
+  redefinirDados: (confirmacao: string, comBackup: boolean): Promise<boolean> =>
+    ipcRenderer.invoke('dados:redefinir', confirmacao, comBackup),
   estornarPagamento: (dados: {
     tipo: 'fatura' | 'parcela'
     pagamentoId: string

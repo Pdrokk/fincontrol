@@ -22,13 +22,14 @@ import {
   type NovoAtivo,
   type Operacao
 } from './investimentos'
-import { app, shell, BrowserWindow, ipcMain } from 'electron'
+import { app, shell, BrowserWindow, ipcMain, dialog } from 'electron'
 import { join } from 'path'
 import { appendFileSync, mkdtempSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { electronApp, optimizer, is } from '@electron-toolkit/utils'
 import { iniciarBanco, obterBanco } from './database'
 import { exportarBackup, restaurarBackup } from './backup'
+import { redefinirDadosFinanceiros } from './redefinirDados'
 import { executarSmokeInstalado } from './smoke'
 import { executarMigracaoLegadaSmoke } from './migracaoSmoke'
 import icon from '../../resources/icon.png?asset'
@@ -850,6 +851,37 @@ app.whenReady().then(() => {
     estornarPagamento(dados)
   )
   ipcMain.handle('pagamentos:estornos-listar', () => listarEstornosPagamentos())
+  let redefinindo = false
+  ipcMain.handle('dados:redefinir', async (evento, confirmacao: unknown, comBackup: unknown) => {
+    if (confirmacao !== 'EXCLUIR' || typeof comBackup !== 'boolean') {
+      throw new Error('Confirmação inválida.')
+    }
+    if (redefinindo) throw new Error('Uma redefinição já está em andamento.')
+    redefinindo = true
+    try {
+      const opcoes = {
+        type: 'warning' as const,
+        buttons: ['Cancelar', 'Apagar todos os dados'],
+        defaultId: 0,
+        cancelId: 0,
+        title: 'Começar do zero',
+        message: 'Deseja realmente apagar todos os registros financeiros?',
+        detail: comBackup
+          ? 'O backup precisa ser salvo antes da exclusão.'
+          : 'Sem backup, os registros não poderão ser recuperados pelo aplicativo.'
+      }
+      const janela = BrowserWindow.fromWebContents(evento.sender)
+      const resposta = janela
+        ? await dialog.showMessageBox(janela, opcoes)
+        : await dialog.showMessageBox(opcoes)
+      if (resposta.response !== 1) return false
+      if (comBackup && !(await exportarBackup())) return false
+      redefinirDadosFinanceiros(obterBanco(), confirmacao)
+      return true
+    } finally {
+      redefinindo = false
+    }
+  })
   ipcMain.handle('backup:exportar', () => exportarBackup())
   ipcMain.handle('backup:restaurar', async (evento) => {
     const restaurado = await restaurarBackup()

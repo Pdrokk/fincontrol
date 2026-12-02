@@ -20,6 +20,7 @@ import {
   Moon
 } from 'lucide-react'
 
+import RedefinirDados from './components/RedefinirDados'
 import ContasBancarias from './components/ContasBancarias'
 import CartoesCredito from './components/CartoesCredito'
 
@@ -1251,6 +1252,7 @@ function App(): React.JSX.Element {
                 </button>
               </div>
             </section>
+            <RedefinirDados ocupado={backupOcupado} setOcupado={setBackupOcupado} />
             <section className="painel">
               <h3>Sobre o aplicativo</h3>
               <p>FinControl — Controle Financeiro Pessoal</p>
