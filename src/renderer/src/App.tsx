@@ -1,3 +1,4 @@
+import { version } from '../../../package.json'
 import { confirmarFinControl } from './utils/dialogos'
 import Investimentos from './components/Investimentos'
 import { useDeferredValue, useEffect, useMemo, useState } from 'react'
@@ -1256,7 +1257,7 @@ function App(): React.JSX.Element {
             <section className="painel">
               <h3>Sobre o aplicativo</h3>
               <p>FinControl — Controle Financeiro Pessoal</p>
-              <p>Versão 1.6.4 · aplicativo desktop offline</p>
+              <p>Versão {version} · aplicativo desktop offline</p>
               <p>Moeda: Real brasileiro (BRL)</p>
               <p>Armazenamento: banco SQLite local.</p>
             </section>
