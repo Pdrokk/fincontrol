@@ -173,6 +173,7 @@ declare global {
       registrarInvestimento: (dados: Operacao) => Promise<void>
       exportarBackup: () => Promise<string | null>
       restaurarBackup: () => Promise<boolean>
+      redefinirDados: (confirmacao: string, comBackup: boolean) => Promise<boolean>
       estornarPagamento: (dados: {
         tipo: 'fatura' | 'parcela'
         pagamentoId: string
