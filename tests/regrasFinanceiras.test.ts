@@ -1,6 +1,9 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
-import { pertenceAoPeriodo, selecionarPrevisoes } from '../src/renderer/src/utils/periodoFinanceiro.ts'
+import {
+  pertenceAoPeriodo,
+  selecionarPrevisoes
+} from '../src/renderer/src/utils/periodoFinanceiro.ts'
 import {
   hojeLocalISO,
   naoEhFuturo,
@@ -53,7 +56,17 @@ test('filtro de datas inclui limites e não mistura meses ou anos', () => {
 })
 
 test('previsão inclui freelance futuro e despesas futuras, mas exclui realizados e parcelas pagas', () => {
-  const transacoes = [{ id: 'hoje', data: '2026-12-02' }, { id: 'freelance', data: '2026-12-03' }, { id: 'despesa', data: '2026-12-04' }]
-  const parcelas = [{ id: 'paga', data: '2026-12-05' }, { id: 'aberta', data: '2026-12-06' }]
-  assert.deepEqual(selecionarPrevisoes(transacoes, parcelas, ['aberta'], '2026-12-02').map(t => t.id), ['freelance', 'despesa', 'aberta'])
+  const transacoes = [
+    { id: 'hoje', data: '2026-12-02' },
+    { id: 'freelance', data: '2026-12-03' },
+    { id: 'despesa', data: '2026-12-04' }
+  ]
+  const parcelas = [
+    { id: 'paga', data: '2026-12-05' },
+    { id: 'aberta', data: '2026-12-06' }
+  ]
+  assert.deepEqual(
+    selecionarPrevisoes(transacoes, parcelas, ['aberta'], '2026-12-02').map((t) => t.id),
+    ['freelance', 'despesa', 'aberta']
+  )
 })
