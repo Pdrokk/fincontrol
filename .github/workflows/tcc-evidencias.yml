@@ -1,0 +1,45 @@
+name: TCC - evidencias visuais Windows
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - 'src/main/tccEvidencias.ts'
+      - 'src/main/index.ts'
+      - '.github/workflows/tcc-evidencias.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  capturas:
+    runs-on: windows-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+          cache: npm
+      - run: npm ci
+      - run: npm run build
+      - name: Executar Electron com bases descartaveis
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $env:FINCONTROL_TCC_OUTPUT = Join-Path $PWD 'evidencias-tcc'
+          New-Item -ItemType Directory -Force $env:FINCONTROL_TCC_OUTPUT | Out-Null
+          $exe = Join-Path $PWD 'node_modules/electron/dist/electron.exe'
+          $failed = $false
+          foreach ($perfil in @('A', 'B')) {
+            $env:FINCONTROL_TCC_PERFIL = $perfil
+            $p = Start-Process -FilePath $exe -ArgumentList '.', '--fincontrol-tcc-evidencias' -Wait -PassThru
+            if ($p.ExitCode -ne 0) { $failed = $true }
+          }
+          if ($failed) { throw 'Uma ou mais verificacoes falharam. Consulte o artefato.' }
+      - name: Publicar capturas e registros
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: FinControl-TCC-evidencias-Windows
+          path: evidencias-tcc/
+          if-no-files-found: warn
+          retention-days: 30
