@@ -4,6 +4,7 @@ Registro resumido das alterações relevantes à entrega; os PRs são as evidên
 
 | Versão | Alteração principal |
 |---|---|
+| 1.6.5 | Filtros de datas e previsões ([PR 59](https://github.com/Pdrokk/fincontrol/pull/59)), redefinição segura ([PR 60](https://github.com/Pdrokk/fincontrol/pull/60)) e avisos de 4 segundos ([PR 61](https://github.com/Pdrokk/fincontrol/pull/61)); publicação do portátil após validação Windows |
 | 1.6.4 (pós-layout) | Polish ([PR 47](https://github.com/Pdrokk/fincontrol/pull/47)) e retirada das grades ([PR 48](https://github.com/Pdrokk/fincontrol/pull/48)); sem incremento de versão |
 | 1.6.4 | Layout: ações contextuais, filtros no histórico e atalhos de contas/cartões ([PR 44](https://github.com/Pdrokk/fincontrol/pull/44)) |
 | 1.6.3 | Optimize: paginação do histórico de investimentos, índice por ativo e recuperação de recarga ([PR 43](https://github.com/Pdrokk/fincontrol/pull/43)) |
@@ -16,4 +17,4 @@ Registro resumido das alterações relevantes à entrega; os PRs são as evidên
 | 1.3.x | Cotações BRAPI/BCB PTAX, cache, temas e correções ([PR 33–35](https://github.com/Pdrokk/fincontrol/pulls?q=is%3Apr+is%3Aclosed)) |
 | 1.0 | Base de controle financeiro e executável portátil |
 
-O PR 40 foi descartado sem merge. Esta revisão documental não altera a versão do executável.
+O PR 40 foi descartado sem merge. Consulte as execuções da CI para verificar as evidências de cada versão.
