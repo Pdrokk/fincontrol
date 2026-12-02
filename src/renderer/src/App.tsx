@@ -327,10 +327,9 @@ function App(): React.JSX.Element {
 
   const temIntervalo = Boolean(inicioFiltro || fimFiltro)
   const dataBR = (iso: string): string => iso.split('-').reverse().join('/')
-  const periodoDescricao =
-    temIntervalo
-      ? `${inicioFiltro ? dataBR(inicioFiltro) : 'Início do histórico'} até ${fimFiltro ? dataBR(fimFiltro) : 'sem limite final'}`
-      : mesFiltro !== 'todos'
+  const periodoDescricao = temIntervalo
+    ? `${inicioFiltro ? dataBR(inicioFiltro) : 'Início do histórico'} até ${fimFiltro ? dataBR(fimFiltro) : 'sem limite final'}`
+    : mesFiltro !== 'todos'
       ? `${meses[Number(mesFiltro) - 1]} · ${anoFiltro === 'todos' ? 'todos os anos' : anoFiltro}`
       : anoFiltro === 'todos'
         ? 'Todo o histórico'
@@ -338,20 +337,23 @@ function App(): React.JSX.Element {
 
   const transacoesPeriodo = useMemo(
     () =>
-      transacoesContabeis.filter(
-        (t) => pertenceAoPeriodo(t.data, anoFiltro, mesFiltro, inicioFiltro, fimFiltro)
+      transacoesContabeis.filter((t) =>
+        pertenceAoPeriodo(t.data, anoFiltro, mesFiltro, inicioFiltro, fimFiltro)
       ),
     [transacoesContabeis, anoFiltro, mesFiltro, inicioFiltro, fimFiltro]
   )
   const transacoesBancariasPeriodo = useMemo(
     () =>
-      transacoes.filter(
-        (t) => pertenceAoPeriodo(t.data, anoFiltro, mesFiltro, inicioFiltro, fimFiltro)
+      transacoes.filter((t) =>
+        pertenceAoPeriodo(t.data, anoFiltro, mesFiltro, inicioFiltro, fimFiltro)
       ),
     [transacoes, anoFiltro, mesFiltro, inicioFiltro, fimFiltro]
   )
   const previsoesPeriodo = useMemo(
-    () => transacoesPrevistas.filter((t) => pertenceAoPeriodo(t.data, anoFiltro, mesFiltro, inicioFiltro, fimFiltro)),
+    () =>
+      transacoesPrevistas.filter((t) =>
+        pertenceAoPeriodo(t.data, anoFiltro, mesFiltro, inicioFiltro, fimFiltro)
+      ),
     [transacoesPrevistas, anoFiltro, mesFiltro, inicioFiltro, fimFiltro]
   )
   const { totalReceitas, totalDespesas } = useMemo(() => {
@@ -781,25 +783,35 @@ function App(): React.JSX.Element {
 
             <div className="filtro-campo">
               <label htmlFor="inicioFiltro">De (data)</label>
-              <input id="inicioFiltro" type="date" value={inicioFiltro} max={fimFiltro || undefined}
+              <input
+                id="inicioFiltro"
+                type="date"
+                value={inicioFiltro}
+                max={fimFiltro || undefined}
                 onChange={(e): void => {
                   const valor = e.target.value
                   setInicioFiltro(valor)
                   if (valor && fimFiltro && valor > fimFiltro) setFimFiltro(valor)
                   setMesFiltro('todos')
                   setAnoFiltro('todos')
-                }} />
+                }}
+              />
             </div>
             <div className="filtro-campo">
               <label htmlFor="fimFiltro">Até (data)</label>
-              <input id="fimFiltro" type="date" value={fimFiltro} min={inicioFiltro || undefined}
+              <input
+                id="fimFiltro"
+                type="date"
+                value={fimFiltro}
+                min={inicioFiltro || undefined}
                 onChange={(e): void => {
                   const valor = e.target.value
                   setFimFiltro(valor)
                   if (valor && inicioFiltro && valor < inicioFiltro) setInicioFiltro(valor)
                   setMesFiltro('todos')
                   setAnoFiltro('todos')
-                }} />
+                }}
+              />
             </div>
             <button
               type="button"
@@ -853,7 +865,11 @@ function App(): React.JSX.Element {
                 {editandoId ? 'Editar movimentação' : 'Adicionar movimentação'}
               </h3>
               <Feedback mensagem={erroOperacao} tipo="erro" onDismiss={setErroOperacao} />
-              <Feedback mensagem={mensagemOperacao} tipo="sucesso" onDismiss={setMensagemOperacao} />
+              <Feedback
+                mensagem={mensagemOperacao}
+                tipo="sucesso"
+                onDismiss={setMensagemOperacao}
+              />
 
               <form
                 onSubmit={(e): void => {
