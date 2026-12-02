@@ -2792,3 +2792,8 @@ body::-webkit-scrollbar-corner,
     outline: none;
   }
 }
+
+/* Avisos transitórios: fechamento manual acessível, sem alterar alertas críticos. */
+.fincontrol .fincontrol-feedback { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; }
+.fincontrol .fincontrol-feedback > span { min-width: 0; }
+.fincontrol .fincontrol-feedback-fechar { flex: 0 0 auto; background: transparent; border: 0; color: var(--text); font-size: 20px; line-height: 1; padding: 3px 7px; cursor: pointer; }
