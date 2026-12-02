@@ -27,8 +27,14 @@ export default function Feedback({
         {mensagem.replace(/^Error invoking remote method '[^']+': Error:\s*/, '')}
       </span>
       {onDismiss && (
-        <button type="button" className="fincontrol-feedback-fechar" aria-label="Fechar aviso"
-          onClick={(): void => onDismiss('')}>×</button>
+        <button
+          type="button"
+          className="fincontrol-feedback-fechar"
+          aria-label="Fechar aviso"
+          onClick={(): void => onDismiss('')}
+        >
+          ×
+        </button>
       )}
     </div>
   )
