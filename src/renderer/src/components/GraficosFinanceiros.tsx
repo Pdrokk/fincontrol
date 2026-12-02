@@ -182,7 +182,11 @@ function GraficosFinanceiros({
       </p>
       <div className="graficos-financeiros">
         <section className="grafico-card">
-          <h3>{modo === 'realizado' ? 'Receitas x despesas realizadas' : 'Receitas x despesas previstas'}</h3>
+          <h3>
+            {modo === 'realizado'
+              ? 'Receitas x despesas realizadas'
+              : 'Receitas x despesas previstas'}
+          </h3>
           <p>
             {filtroMes !== 'todos'
               ? 'Mês selecionado'
