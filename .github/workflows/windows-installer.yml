@@ -60,7 +60,14 @@ jobs:
           if (-not (Test-Path $unpacked)) { throw "EXE empacotado não encontrado: $unpacked" }
           $teste = Start-Process -FilePath $unpacked -ArgumentList "--fincontrol-smoke-test" -PassThru -Wait
           if ($teste.ExitCode -ne 0) { throw "Teste financeiro do EXE empacotado falhou: $($teste.ExitCode)" }
+          $env:FINCONTROL_UI_SMOKE_LOG = Join-Path $env:RUNNER_TEMP 'fincontrol-ui-empacotado.log'
+          if (Test-Path $env:FINCONTROL_UI_SMOKE_LOG) { Remove-Item $env:FINCONTROL_UI_SMOKE_LOG }
           $testeUI = Start-Process -FilePath $unpacked -ArgumentList "--fincontrol-ui-smoke-test" -PassThru -Wait
+          if (Test-Path $env:FINCONTROL_UI_SMOKE_LOG) {
+            Get-Content $env:FINCONTROL_UI_SMOKE_LOG -Encoding UTF8
+          } else {
+            Write-Warning 'O EXE não gerou o diagnóstico de interface.'
+          }
           if ($testeUI.ExitCode -ne 0) { throw "Teste React do EXE empacotado falhou: $($testeUI.ExitCode)" }
 
       - name: Executar o portátil real sem instalar
@@ -75,7 +82,14 @@ jobs:
 
           $teste = Start-Process -FilePath $portatil -ArgumentList "--fincontrol-smoke-test" -PassThru -Wait
           if ($teste.ExitCode -ne 0) { throw "Teste financeiro do portátil falhou: $($teste.ExitCode)" }
+          $env:FINCONTROL_UI_SMOKE_LOG = Join-Path $env:RUNNER_TEMP 'fincontrol-ui-portatil.log'
+          if (Test-Path $env:FINCONTROL_UI_SMOKE_LOG) { Remove-Item $env:FINCONTROL_UI_SMOKE_LOG }
           $testeUI = Start-Process -FilePath $portatil -ArgumentList "--fincontrol-ui-smoke-test" -PassThru -Wait
+          if (Test-Path $env:FINCONTROL_UI_SMOKE_LOG) {
+            Get-Content $env:FINCONTROL_UI_SMOKE_LOG -Encoding UTF8
+          } else {
+            Write-Warning 'O EXE não gerou o diagnóstico de interface.'
+          }
           if ($testeUI.ExitCode -ne 0) { throw "Navegação React do portátil falhou: $($testeUI.ExitCode)" }
           Write-Host "EXE portátil executado sem instalação. Testes SQLite, migração, backup, estornos e navegação OK."
 

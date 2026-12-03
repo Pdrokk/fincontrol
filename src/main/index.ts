@@ -250,7 +250,7 @@ async function verificarInterfaceInstalada(janela: BrowserWindow): Promise<void>
           if (!document.body.textContent?.includes('Backup e restauração')) {
             throw new Error('Configurações sem backup/restauração.');
           }
-          if (!document.body.textContent?.includes('Versão 1.6.4')) {
+          if (!document.body.textContent?.includes('Versão ' + ${JSON.stringify(app.getVersion())})) {
             throw new Error('Versão exibida em Configurações desatualizada.');
           }
         }
@@ -674,7 +674,8 @@ function createWindow(): void {
     ...(process.platform === 'linux' ? { icon } : {}),
     webPreferences: {
       preload: join(__dirname, '../preload/index.js'),
-      sandbox: false
+      sandbox: false,
+      backgroundThrottling: !modoUISmoke
     }
   })
 
